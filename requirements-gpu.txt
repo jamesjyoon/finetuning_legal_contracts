@@ -1,0 +1,4 @@
+# GPU-only extras, installed on the training machine (not testable without CUDA).
+bitsandbytes==0.51.0          # 4-bit QLoRA
+flash-linear-attention==0.6.1 # fast Gated DeltaNet kernels (Qwen3.5+/Qwen4 linear-attention layers)
+causal-conv1d==1.7.0          # fast short-conv kernel used by the same layers

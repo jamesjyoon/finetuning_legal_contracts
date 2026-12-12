@@ -1,0 +1,36 @@
+# Default: Qwen3.8-27B (dense, Apache 2.0), QLoRA on one 80 GB GPU (H100 / A100 80GB).
+# Also fits a 48 GB card (L40S, A6000) with max_length 4096.
+model: Qwen/Qwen3.8-27B
+output_dir: runs/qwen3.8-27b-legal
+load_in_4bit: true            # QLoRA (NF4). Set false for bf16 LoRA on an H200 / 2x80GB.
+bf16: true
+attn_implementation: sdpa     # "flash_attention_2" if flash-attn is installed
+chat_template_kwargs:
+  enable_thinking: false      # train and evaluate the direct-answer mode
+dataset_num_proc: 8
+
+data:
+  train: data/train.jsonl
+  val: data/val.jsonl
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  # Full-attention, Gated-DeltaNet (linear attention) and MLP projections.
+  target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+
+training:
+  epochs: 1
+  batch_size: 1
+  grad_accum: 16              # effective batch 16 sequences (~50k tokens)
+  learning_rate: 1.0e-4
+  scheduler: cosine
+  warmup: 0.03
+  max_length: 6144
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 100
+  max_eval_examples: 200
+  report_to: none             # "wandb" or "tensorboard" if you use them

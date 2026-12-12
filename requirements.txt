@@ -1,0 +1,14 @@
+# Training stack: these exact versions were tested end to end (CPU smoke test).
+torch==2.15.0
+transformers==5.27.1
+trl==1.20.0
+peft==0.22.0
+datasets==5.2.0
+accelerate==1.16.0
+huggingface_hub==2.7.0
+safetensors==0.8.0
+pyyaml
+numpy
+pandas
+scikit-learn==1.10.0
+nltk==3.10.4

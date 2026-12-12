@@ -1,0 +1,42 @@
+# Alternative: Qwen4-35B-A3B (MoE, 35B total / 3B active, Apache 2.0).
+# Its experts are fused 3-D weights that bitsandbytes cannot quantize, so this
+# runs bf16 LoRA: needs ~90-110 GB: one H200 (141 GB), or 2x H100 80 GB with
+# device_map: auto below (layers split across the GPUs; run with plain `python`).
+# Trains several times faster than the 27B dense model (only 3B active params).
+model: Qwen/Qwen4-35B-A3B
+output_dir: runs/qwen4-35b-a3b-legal
+load_in_4bit: false
+# device_map: auto            # uncomment for 2+ GPUs that together hold the model
+bf16: true
+attn_implementation: sdpa
+chat_template_kwargs:
+  enable_thinking: false
+dataset_num_proc: 8
+
+data:
+  train: data/train.jsonl
+  val: data/val.jsonl
+
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.0
+  # Attention, linear attention, and the shared expert's MLP ...
+  target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+  # ... plus the routed experts (fused tensors, adapted through PEFT target_parameters).
+  target_parameters: [mlp.experts.gate_up_proj, mlp.experts.down_proj]
+
+training:
+  epochs: 1
+  batch_size: 1
+  grad_accum: 16
+  learning_rate: 1.0e-4
+  scheduler: cosine
+  warmup: 0.03
+  max_length: 6144
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 100
+  max_eval_examples: 200
+  report_to: none

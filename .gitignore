@@ -1,0 +1,9 @@
+__pycache__/
+.venv-*/
+data/
+runs/
+results/
+merged/
+cuad/
+legalbench/
+*.gguf

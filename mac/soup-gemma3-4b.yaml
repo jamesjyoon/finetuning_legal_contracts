@@ -1,0 +1,28 @@
+# 16 GB Apple Silicon Mac (M1 or newer): Gemma 3 4B, 4-bit, LoRA via Soup's MLX backend.
+# Based on Soup's built-in recipe "gemma3-4b-sft-mlx" (rated M1+ 16GB), tuned for 16 GB:
+# batch size 1, one epoch, rows <= 2048 tokens. See mac/README.md for the steps.
+base: mlx-community/gemma-3-4b-it-4bit
+task: sft
+backend: mlx
+
+data:
+  train: ./data_mac/soup_train.jsonl
+  format: chatml
+  max_length: 2048
+  val_split: 0.05
+  train_on_responses_only: true   # learn the answers, not the contract text
+
+training:
+  epochs: 1
+  lr: 1e-4
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  gradient_checkpointing: true    # trades speed for memory; needed on 16 GB
+  seed: 13
+  lora:
+    r: 16
+    alpha: 32
+    target_modules: auto
+  quantization: 4bit
+
+output: ./runs/mac-gemma3-4b

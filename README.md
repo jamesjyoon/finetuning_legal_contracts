@@ -120,6 +120,13 @@ For a laptop or desktop, convert `merged/...` to GGUF with llama.cpp's
 `convert_hf_to_gguf.py` and quantize it (Q4_K_M ≈ 16 GB for 27B). It then runs in
 Ollama or LM Studio. Use the system prompt in `legalft/common.py`, which is the one the model was trained with.
 
+### No GPU? Train a small model on a 16 GB Mac
+
+[`mac/README.md`](mac/README.md) has a version of the pipeline for a 16 GB Apple Silicon
+Mac using [Soup](https://github.com/MakazhanAlpamys/Soup) with Apple's MLX: Gemma 3 4B
+(or Qwen3 8B), the same contract data with shorter excerpts, and the same scoring. It's
+good for learning the workflow and prototyping locally before paying for a GPU.
+
 ## 4. Time and cost (estimates, not measured)
 
 | | Qwen3.8-27B QLoRA, 1× H100 | Qwen4-35B-A3B bf16 LoRA, 1× H200 |
@@ -198,6 +205,8 @@ On CPU (no GPU, no model download), with transformers 5.27.1, TRL 1.20.0, PEFT 0
 | `configs/*.yaml` | model, LoRA and training settings |
 | `legalft/common.py` | prompt formats + system prompt (shared by all steps; use it when serving) |
 | `smoke_test.sh`, `tests/` | CPU end-to-end test, scorer tests |
+| `mac/` | 16 GB Mac setup: Soup configs and runbook |
+| `scripts/to_soup.py`, `scripts/eval_mlx.py` | convert data to Soup's chat format; CUAD eval with mlx-lm on a Mac |
 
 ## Data credits
 
